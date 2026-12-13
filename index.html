@@ -365,26 +365,26 @@ const capSpin = () => cap({ crown:'#5E0F1C', under:0x3E0A12, thread:'#D9B266', s
 const capCircle = () => cap({ tree:true, crown:'#0D2418', under:0x08180F, thread:'#E6C67C', side:'#CHRISTMASWITHVEXO', back:'1 OF 3 · X-TREE', underBrim:'#5E0F1C', underText:'X-TREE CIRCLE · 25.12.26', underInk:'#F1EBE1' });
 
 /* ---------------------------------------------------------------- TEE */
-function teeOutline(neckDepth) { // oversize fit: drop shoulder, boxy body, sleeve to elbow
-  const s = new THREE.Shape(); s.moveTo(-.19, .78);
-  s.quadraticCurveTo(0, .78 - neckDepth * 2, .19, .78);
-  s.lineTo(.5, .7); s.quadraticCurveTo(.64, .66, .7, .56); s.lineTo(.95, .14); s.quadraticCurveTo(.87, .06, .76, .02); s.lineTo(.61, .26);
-  s.quadraticCurveTo(.6, -.3, .61, -.88); s.quadraticCurveTo(0, -.9, -.61, -.88); s.quadraticCurveTo(-.6, -.3, -.61, .26);
-  s.lineTo(-.76, .02); s.quadraticCurveTo(-.87, .06, -.95, .14); s.lineTo(-.7, .56); s.quadraticCurveTo(-.64, .66, -.5, .7); s.closePath();
+function teeOutline(neckDepth) { // oversize fit: drop shoulder, boxy body, wide sleeves to elbow
+  const s = new THREE.Shape(); s.moveTo(-.2, .8);
+  s.quadraticCurveTo(0, .8 - neckDepth * 2, .2, .8);
+  s.lineTo(.6, .73); s.quadraticCurveTo(.68, .7, .72, .64); s.lineTo(1.03, .3); s.quadraticCurveTo(.94, .13, .81, -.01); s.lineTo(.66, .14);
+  s.quadraticCurveTo(.645, -.35, .655, -.9); s.quadraticCurveTo(0, -.93, -.655, -.9); s.quadraticCurveTo(-.645, -.35, -.66, .14);
+  s.lineTo(-.81, -.01); s.quadraticCurveTo(-.94, .13, -1.03, .3); s.lineTo(-.72, .64); s.quadraticCurveTo(-.68, .7, -.6, .73); s.closePath();
   return s.getPoints(40).map(p => [p.x, p.y]);
 }
 function inPoly(P, x, y) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
 function nearest(P, x, y) { let best = 1e9, bx = 0, by = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [ax, ay] = P[j], [cx, cy] = P[i]; const dx = cx - ax, dy = cy - ay, L = dx*dx + dy*dy || 1e-9; let t = ((x - ax) * dx + (y - ay) * dy) / L; t = Math.max(0, Math.min(1, t)); const px = ax + t * dx, py = ay + t * dy, d = (px - x) ** 2 + (py - y) ** 2; if (d < best) { best = d; bx = px; by = py; } } return [Math.sqrt(best), bx, by]; }
-const TX0 = -.98, TX1 = .98, TY0 = -.92, TY1 = .84;
+const TX0 = -1.08, TX1 = 1.08, TY0 = -.96, TY1 = .86;
 // inflated "ghost mannequin" panel: side = +1 front, -1 back
-function teePanel(P, side, N = 170) {
+function teePanel(P, side, N = 190) {
   const nx = N, ny = Math.round(N * (TY1 - TY0) / (TX1 - TX0)), V = [], UV = [], ins = [], idx = [];
-  const fold = (x, y) => .012 * Math.sin(7 * x + 3 * y) * Math.sin(5.3 * y - 1.7 * x) + .008 * Math.sin(13 * y + 4 * x) + .016 * Math.exp(-(((Math.abs(x) - .62) * 6) ** 2) - ((y - .3) * 4) ** 2) * Math.sin(30 * (y + Math.abs(x) * .7)) + .024 * Math.exp(-(((y + .6) * 4) ** 2)) * Math.sin(9 * x + 1);
+  const fold = (x, y) => .012 * Math.sin(7 * x + 3 * y) * Math.sin(5.3 * y - 1.7 * x) + .008 * Math.sin(13 * y + 4 * x) + .016 * Math.exp(-(((Math.abs(x) - .7) * 5) ** 2) - ((y - .3) * 3.5) ** 2) * Math.sin(26 * (y + Math.abs(x) * .8)) + .024 * Math.exp(-(((y + .62) * 4) ** 2)) * Math.sin(9 * x + 1);
   for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
     let x = TX0 + (TX1 - TX0) * i / nx, y = TY0 + (TY1 - TY0) * j / ny; const inside = inPoly(P, x, y);
     let [d, bx, by] = nearest(P, x, y); if (!inside) { x = bx; y = by; d = 0; }
-    const sleeve = Math.abs(x) > .63 && y > -.02 ? 1 : 0;
-    const T = sleeve ? .075 : .14 + .02 * Math.exp(-(((y - .25) * 2.2) ** 2)), D = sleeve ? .11 : .26, t = Math.min(d / D, 1);
+    const sleeve = Math.min(Math.max((Math.abs(x) - .64) / .12, 0), 1) * (y > -.05 ? 1 : 0);
+    const Tb = .14 + .02 * Math.exp(-(((y - .25) * 2.2) ** 2)), T = Tb + (.12 - Tb) * sleeve, D = .26 + (.17 - .26) * sleeve, t = Math.min(d / D, 1);
     const prof = Math.sqrt(1 - (1 - t) ** 2), z = side * (T * prof + fold(x, y) * t * (side > 0 ? 1 : .6));
     V.push(x, y, z); UV.push(side > 0 ? (x - TX0) / (TX1 - TX0) : 1 - (x - TX0) / (TX1 - TX0), (y - TY0) / (TY1 - TY0)); ins.push(inside);
   }
@@ -402,9 +402,9 @@ function teeCanvas(color, draw, side) {
   for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '0,0,0'},.035)`; x.fillRect(Math.random() * W, Math.random() * H, 2, 1); }
   const P = (px, py) => [(side * px - TX0) / (TX1 - TX0) * W, (1 - (py - TY0) / (TY1 - TY0)) * H];
   const stitch = (pts) => { x.strokeStyle = 'rgba(0,0,0,.28)'; x.lineWidth = 2; x.setLineDash([7, 5]); x.beginPath(); pts.forEach((p, i) => { const q = P(...p); i ? x.lineTo(...q) : x.moveTo(...q); }); x.stroke(); x.setLineDash([]); };
-  stitch([[-.6, -.81], [0, -.83], [.6, -.81]]); stitch([[-.6, -.835], [0, -.855], [.6, -.835]]);
-  stitch([[.79, .06], [.9, .15]]); stitch([[-.79, .06], [-.9, .15]]); stitch([[.5, .7], [.62, .32]]); stitch([[-.5, .7], [-.62, .32]]);
-  x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = 2; [[.6, .3, .72, .52], [-.6, .3, -.72, .52]].forEach(([a, b, c2, d]) => { x.beginPath(); x.moveTo(...P(a, b)); x.quadraticCurveTo(...P((a + c2) / 2 + .03 * Math.sign(a), (b + d) / 2), ...P(c2, d)); x.stroke(); });
+  stitch([[-.64, -.83], [0, -.855], [.64, -.83]]); stitch([[-.64, -.86], [0, -.88], [.64, -.86]]);
+  stitch([[.98, .32], [.77, .04]]); stitch([[-.98, .32], [-.77, .04]]); stitch([[.69, .66], [.67, .16]]); stitch([[-.69, .66], [-.67, .16]]);
+  x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = 2; [[.68, .2, .9, .42], [-.68, .2, -.9, .42]].forEach(([a, b, c2, d]) => { x.beginPath(); x.moveTo(...P(a, b)); x.quadraticCurveTo(...P((a + c2) / 2 + .03 * Math.sign(a), (b + d) / 2), ...P(c2, d)); x.stroke(); });
   const ink = (hex, rough, metal) => ({ c:hex, mr:`rgb(0,${Math.round(rough * 255)},${Math.round(metal * 255)})` });
   draw({ P, W, H, both:(fn, k) => { fn(x, k.c); fn(m, k.mr); }, ink, s:W / (TX1 - TX0) });
   return { map:tex(col), mr:tex(mr, false) };
@@ -417,11 +417,11 @@ function tee(o) {
   g.add(mk(teePanel(back, -1), teeCanvas(o.hex, o.back, -1), -1));
   // rib collars
   const rib = new THREE.MeshStandardMaterial({ color:o.rib, roughness:.95, bumpMap:KNIT, bumpScale:1.6 });
-  const neck = (depth, z, r) => { const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40, xx = -.19 + .38 * t, yy = (1 - t) ** 2 * .78 + 2 * (1 - t) * t * (.78 - depth * 2) + t * t * .78; pts.push(new THREE.Vector3(xx, yy - .012, z * (1 - .6 * Math.abs(xx) / .19) )); } return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, r, 10, false), rib); };
+  const neck = (depth, z, r) => { const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40, xx = -.2 + .4 * t, yy = (1 - t) ** 2 * .8 + 2 * (1 - t) * t * (.8 - depth * 2) + t * t * .8; pts.push(new THREE.Vector3(xx, yy - .012, z * (1 - .6 * Math.abs(xx) / .2) )); } return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, r, 10, false), rib); };
   g.add(neck(.07, .055, .018)); g.add(neck(.025, -.05, .016));
   // woven neck label inside back
   const lc = cnv(256, 128), lx = lc.getContext('2d'); lx.fillStyle = '#141312'; lx.fillRect(0, 0, 256, 128); logoAt(lx, 70, 64, 70, '#D4AE63'); txt(lx, 'VEXO', 172, 50, '400 44px Anton', '#EFE7D8', 'center', 4); txt(lx, 'L · X-MAS 26', 172, 92, '700 13px "Space Mono"', '#D4AE63', 'center', 2);
-  const lab = new THREE.Mesh(new THREE.PlaneGeometry(.11, .055), new THREE.MeshStandardMaterial({ map:tex(lc), roughness:.8 })); lab.position.set(0, .72, -.035); g.add(lab);
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(.11, .055), new THREE.MeshStandardMaterial({ map:tex(lc), roughness:.8 })); lab.position.set(0, .74, -.035); g.add(lab);
   g.rotation.y = .25;
   const w = new THREE.Group(); w.add(g); w.position.y = .85; return shade(w);
 }
