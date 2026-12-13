@@ -322,9 +322,9 @@ function cap(o) {
   const btn = new THREE.Mesh(new THREE.SphereGeometry(.035, 24, 12), new THREE.MeshStandardMaterial({ color:o.crown, roughness:.9 })); btn.scale.y = .55; btn.position.y = .46; g.add(btn);
   // gold patch embroidery as raised metal for vip
   // brim
-  const A = 72, J = 14, BL = .5;
-  const bp = (a, t, side) => { const s = Math.sin(a), c = Math.cos(a), ext = BL * Math.pow(Math.max(c, 0), 1.35) * t;
-    const ix = .5 * s, iz = .53 * c, xx = ix * (1 + .05 * t * c), zz = iz + ext;
+  const A = 120, J = 14, BL = .46;
+  const bp = (a, t, side) => { const s = Math.sin(a), c = Math.cos(a), ext = BL * Math.pow(Math.max(c, 0), .42) * (1 - .1 * s * s) * t;
+    const ix = .5 * s, iz = .53 * c, xx = ix * (1 + .1 * t * Math.pow(Math.max(c, 0), .5)), zz = iz + ext;
     const yy = .012 - 1.1 * ext * ext * .35 - .09 * s * s * t * (ext > 0 ? 1 : 0) + side * .008; return [xx, yy, zz]; };
   function brim(side) {
     const pos = [], uv = [], idx = [];
@@ -340,7 +340,7 @@ function cap(o) {
   if (o.underText) { ux.save(); ux.translate(256, 150); ux.scale(-1, 1); txt(ux, o.underText, 0, 0, '700 22px "Space Mono"', o.underInk, 'center', 6); ux.restore(); }
   g.add(new THREE.Mesh(brim(-1), new THREE.MeshStandardMaterial({ map:tex(uc), roughness:.95 })));
   const edge = []; for (let i = 0; i <= A; i++) { const a = (-1 + 2 * i / A) * Math.PI/2; edge.push(new THREE.Vector3(...bp(a, 1, 0))); }
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge), 200, .0095, 10, false), new THREE.MeshStandardMaterial({ color:o.crown, roughness:.9 })));
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge), 260, .011, 12, false), new THREE.MeshStandardMaterial({ color:o.crown, roughness:.9 })));
   { const sb = new THREE.Mesh(new THREE.CylinderGeometry(.495, .495, .045, 96, 1, true), new THREE.MeshStandardMaterial({ color:o.under, roughness:.9, side:THREE.DoubleSide })); sb.position.y = .02; g.add(sb); }
   g.rotation.y = -.35;
   const w = new THREE.Group(); w.add(g); return shade(w);
