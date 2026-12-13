@@ -140,7 +140,7 @@ const EV = {
 const ITEMS = [
  { id:'mug-vip', cat:'Mug', name:'Mug Hampers', ed:'vip', ev:['hampers'], use:'Isi gift box untuk setiap tamu VIP Silent Night Drop.', qty:'50 pcs, satu per hampers', spec:'Keramik 11 oz, glasir hitam doff, cetak foil emas, bibir gelas emas.', lh:.95 },
  { id:'mug-lucky', cat:'Mug', name:'Mug Doorprize', ed:'lucky', ev:['door'], use:'Hadiah undian doorprize, diundi live di booth tanggal 30 Nov.', qty:'Bagian dari 10 hadiah mug &amp; ganci', spec:'Keramik 11 oz, glasir krem glossy, interior hitam, cetak hitam + foil emas.', lh:.95 },
- { id:'mug-spin', cat:'Mug', name:'Mug Spin &amp; Win', ed:'spin', ev:['spinvip','spinwin'], use:'Hadiah spin wheel: saat sneak peek VIP dan Spin &amp; Win 1–31 Des.', qty:'Mengikuti stok hadiah spin', spec:'Keramik 11 oz, merah glossy, interior krem. Desain X-Tree: pohon natal dari logo X kecil, cetak foil emas.', lh:.95 },
+ { id:'mug-spin', cat:'Mug', name:'Mug Spin &amp; Win', ed:'spin', ev:['spinvip','spinwin'], use:'Hadiah spin wheel: saat sneak peek VIP dan Spin &amp; Win 1–31 Des.', qty:'Mengikuti stok hadiah spin', spec:'Keramik 11 oz, burgundy glossy, interior krem, bibir gelas emas. Desain X-Tree: pohon natal dari logo X kecil, cetak foil emas.', lh:.95 },
  { id:'cap-vip', cat:'Topi', name:'Topi Hampers', ed:'vip', ev:['hampers'], use:'Isi gift box untuk setiap tamu VIP.', qty:'50 pcs, satu per hampers', spec:'6-panel twill hitam, bordir emas metalik, underbrim hitam.', lh:.8 },
  { id:'cap-lucky', cat:'Topi', name:'Topi Doorprize', ed:'lucky', ev:['door'], use:'Hadiah undian doorprize Silent Night Drop.', qty:'5 pcs', spec:'6-panel twill krem, bordir hitam, underbrim hitam.', lh:.8 },
  { id:'cap-spin', cat:'Topi', name:'Topi Spin &amp; Win', ed:'spin', ev:['spinvip','spinwin'], use:'Hadiah spin wheel di dua event.', qty:'Mengikuti stok hadiah spin', spec:'6-panel twill merah, bordir emas, underbrim hitam.', lh:.8 },
@@ -231,8 +231,8 @@ const TWILL = (() => { const s = 256, c = cnv(s, s), x = c.getContext('2d'); x.f
 const GRAIN = tex(noiseCanvas(256, 40), false); GRAIN.wrapS = GRAIN.wrapT = THREE.RepeatWrapping; GRAIN.repeat.set(6, 6);
 
 const M = {
-  foil:   () => new THREE.MeshPhysicalMaterial({ color:0xE2BD72, metalness:1, roughness:.26, clearcoat:.4 }),
-  gold:   () => new THREE.MeshPhysicalMaterial({ color:0xD9B266, metalness:1, roughness:.22 }),
+  foil:   () => new THREE.MeshPhysicalMaterial({ color:0xE9B95A, metalness:1, roughness:.16, roughnessMap:GRAIN, clearcoat:.6, clearcoatRoughness:.08, envMapIntensity:1.7, specularColor:new THREE.Color(0xFFE2A0) }),
+  gold:   () => new THREE.MeshPhysicalMaterial({ color:0xE6B85C, metalness:1, roughness:.14, clearcoat:.5, clearcoatRoughness:.06, envMapIntensity:1.6 }),
   brushed:() => new THREE.MeshPhysicalMaterial({ color:0xD7B067, metalness:1, roughness:.38, roughnessMap:GRAIN }),
   blackMetal: () => new THREE.MeshStandardMaterial({ color:0x111111, metalness:.7, roughness:.42 }),
   glaze: (color, rough = .12) => new THREE.MeshPhysicalMaterial({ color, roughness:rough, clearcoat:1, clearcoatRoughness:.06 }),
@@ -283,8 +283,8 @@ function mugVIP() { return mug({ body: () => M.matte(COL.black), rim: M.gold, pr
 function mugLucky() { return mug({ body: () => M.glaze(COL.cream), inner: () => M.glaze(0x141312), prints: [
   { kind:'gloss', color:0x141312, draw:(x, w, h, c) => { const cx = w/2; txt(x, 'LUCKY', cx, h*.2, '400 120px Anton', c, 'center', 10); logoAt(x, cx, h*.56, h*.4, c); txt(x, 'DOORPRIZE · SILENT NIGHT DROP · 30.11.26', cx, h*.92, '700 26px "Space Mono"', c, 'center', 8);
     for (let i = 0; i < 2; i++) { const xx = i ? w - 170 : 170; txt(x, 'X-MAS', xx, h*.42, '400 70px Anton', c, 'center', 4); txt(x, 'CLUB', xx, h*.58, '400 70px Anton', c, 'center', 4); } } },
-  { kind:'foil', draw:(x, w, h, c) => { txt(x, 'No. 017', w/2 + h*.26, h*.56, '700 38px "Space Mono"', c, 'left', 6); x.fillStyle = c; x.fillRect(0, h - 14, w, 14); } } ] }); }
-function mugSpin() { return mug({ body: () => M.glaze(COL.red, .1), inner: () => M.glaze(COL.cream), prints: [
+  { kind:'foil', draw:(x, w, h, c) => { x.fillStyle = c; x.fillRect(0, h - 14, w, 14); } } ] }); }
+function mugSpin() { return mug({ body: () => M.glaze(0x5E0F1C, .08), inner: () => M.glaze(COL.cream), rim: M.gold, prints: [
   { kind:'foil', draw:(x, w, h, c) => { const cx = w/2; xTree(x, cx, h*.1, h*.8, c);
     for (let i = 0; i < 64; i++) { if (i % 2) continue; x.fillRect(i * w/64, h - 18, w/64, 18); x.fillRect(i * w/64 + w/128, 0, w/64, 18); }
     [cx - 330, cx + 330].forEach((xx, k) => { txt(x, k ? 'X-MAS' : 'MERRY', xx, h*.44, '400 92px Anton', c, 'center', 6); txt(x, k ? 'X-TREE CIRCLE' : 'SPIN & WIN', xx, h*.62, '700 24px "Space Mono"', c, 'center', 8); });
